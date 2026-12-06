@@ -22,7 +22,7 @@ public class AuthServlet extends HttpServlet {
         request.setCharacterEncoding("UTF-8");
         String accion = request.getParameter("accion");
 
-        // 1. REGISTRO DE NUEVO USUARIO
+        // 1. REGISTRO DE NUEVO USUARIO (SIEMPRE NACE COMO CLIENTE)
         if ("registro".equals(accion)) {
             String nombre = request.getParameter("nombreCompleto");
             String telefono = request.getParameter("telefono");
@@ -55,7 +55,7 @@ public class AuthServlet extends HttpServlet {
             return;
         }
 
-        // 2. INICIO DE SESIÓN (VALIDACIÓN DE CREDENCIALES)
+        // 2. INICIO DE SESIÓN (VALIDACIÓN DE CREDENCIALES Y REDIRECCIÓN POR ROL)
         if ("login".equals(accion)) {
             String correo = request.getParameter("correo");
             String password = request.getParameter("password");
@@ -81,7 +81,32 @@ public class AuthServlet extends HttpServlet {
 
             HttpSession session = request.getSession();
             session.setAttribute("usuarioActivo", usuario);
-            response.sendRedirect("dashboardCliente.jsp");
+
+            if ("ADMIN".equalsIgnoreCase(usuario.getRol())) {
+                response.sendRedirect("dashboardAdmin.jsp");
+            } else if ("RECEPCION".equalsIgnoreCase(usuario.getRol())) {
+                response.sendRedirect("dashboardRecepcion.jsp");
+            } else {
+                response.sendRedirect("dashboardCliente.jsp");
+            }
+            return;
+        }
+
+        // 3. CAMBIAR ROL DE USUARIO (EXCLUSIVO ADMINISTRADOR)
+        if ("cambiarRol".equals(accion)) {
+            HttpSession session = request.getSession(false);
+            NodoUsuario activo = (session != null) ? (NodoUsuario) session.getAttribute("usuarioActivo") : null;
+
+            if (activo != null && "ADMIN".equalsIgnoreCase(activo.getRol())) {
+                String idUsuario = request.getParameter("idUsuario");
+                String nuevoRol = request.getParameter("nuevoRol");
+
+                boolean actualizado = CanchaService.getListaUsuarios().cambiarRol(idUsuario, nuevoRol);
+                if (actualizado) {
+                    request.setAttribute("mensaje", "Rol del usuario " + idUsuario + " actualizado a " + nuevoRol + ".");
+                }
+            }
+            request.getRequestDispatcher("dashboardAdmin.jsp").forward(request, response);
         }
     }
 

@@ -1,11 +1,19 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isELIgnored="true" %>
 <%@ page import="utez.edu.mx.canchacontrol.model.NodoUsuario" %>
+<%@ page import="utez.edu.mx.canchacontrol.model.NodoReserva" %>
+<%@ page import="utez.edu.mx.canchacontrol.model.Cancha" %>
+<%@ page import="utez.edu.mx.canchacontrol.service.CanchaService" %>
+<%@ page import="java.util.List" %>
+<%@ page import="java.time.LocalDate" %>
 <%
-  NodoUsuario usuario = (NodoUsuario) session.getAttribute("usuarioActivo");
+  NodoUsuario usuario = CanchaService.sincronizarUsuario((NodoUsuario) session.getAttribute("usuarioActivo"));
   if (usuario == null) {
     response.sendRedirect("login.jsp");
     return;
   }
+  session.setAttribute("usuarioActivo", usuario);
+  List<Cancha> catalogoDinamico = CanchaService.getCatalogoCanchas();
+  String hoy = LocalDate.now().toString();
 %>
 <!DOCTYPE html>
 <html lang="es">
@@ -16,450 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --sidebar-bg: #0D172A;
-      --sidebar-hover: #172540;
-      --blue-primary: #2563EB;
-      --blue-hover: #1D4ED8;
-      --blue-soft: #EFF6FF;
-      --bg-page: #F8FAFC;
-      --bg-white: #FFFFFF;
-      --text-main: #0F172A;
-      --text-muted: #64748B;
-      --border-light: #E2E8F0;
-      --green-bg: #DCFCE7;
-      --green-text: #15803D;
-      --red-bg: #FEE2E2;
-      --red-text: #B91C1C;
-    }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    body {
-      background-color: var(--bg-page);
-      color: var(--text-main);
-      display: flex;
-      min-height: 100vh;
-    }
-
-    .sidebar {
-      width: 250px;
-      background-color: var(--sidebar-bg);
-      color: #FFFFFF;
-      display: flex;
-      flex-direction: column;
-      padding: 24px 16px;
-      flex-shrink: 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 0 8px;
-      margin-bottom: 28px;
-      text-decoration: none;
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 1.15rem;
-    }
-
-    .brand-icon {
-      width: 36px;
-      height: 36px;
-      background-color: var(--blue-primary);
-      border-radius: 9px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .sidebar-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #64748B;
-      text-transform: uppercase;
-      padding: 0 12px;
-      margin-bottom: 10px;
-    }
-
-    .nav-menu {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      flex: 1;
-    }
-
-    .nav-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      color: #94A3B8;
-      text-decoration: none;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: all 0.2s;
-    }
-
-    .nav-item:hover {
-      background-color: var(--sidebar-hover);
-      color: #FFFFFF;
-    }
-
-    .nav-item.active {
-      background-color: var(--blue-primary);
-      color: #FFFFFF;
-      font-weight: 600;
-    }
-
-    .help-box {
-      background-color: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 14px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .help-box h4 {
-      font-size: 0.85rem;
-      margin: 8px 0 4px;
-      color: #FFFFFF;
-    }
-
-    .help-box p {
-      font-size: 0.76rem;
-      color: #94A3B8;
-      line-height: 1.4;
-      margin-bottom: 10px;
-    }
-
-    .help-box a {
-      font-size: 0.78rem;
-      color: #60A5FA;
-      text-decoration: none;
-      font-weight: 600;
-    }
-
-    .logout-link {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 10px 14px;
-      color: #94A3B8;
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 500;
-    }
-
-    .logout-link:hover {
-      color: #FFFFFF;
-    }
-
-    .main-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .topbar {
-      background-color: var(--bg-white);
-      border-bottom: 1px solid var(--border-light);
-      padding: 14px 32px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .topbar-title {
-      font-weight: 700;
-      font-size: 0.98rem;
-    }
-
-    .user-profile {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      text-align: right;
-    }
-
-    .user-name {
-      font-size: 0.85rem;
-      font-weight: 600;
-      display: block;
-    }
-
-    .user-role {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
-    .content {
-      padding: 28px 32px;
-      max-width: 1180px;
-      width: 100%;
-    }
-
-    .page-header {
-      margin-bottom: 24px;
-    }
-
-    .page-header h1 {
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-
-    .page-header p {
-      color: var(--text-muted);
-      font-size: 0.92rem;
-      margin-top: 4px;
-    }
-
-    .alert {
-      padding: 14px 18px;
-      border-radius: 12px;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .alert-success {
-      background-color: var(--green-bg);
-      color: var(--green-text);
-      border: 1px solid #BBF7D0;
-    }
-
-    .alert-error {
-      background-color: var(--red-bg);
-      color: var(--red-text);
-      border: 1px solid #FECACA;
-    }
-
-    .booking-grid {
-      display: grid;
-      grid-template-columns: 1.55fr 0.85fr;
-      gap: 24px;
-      align-items: start;
-    }
-
-    .card {
-      background-color: var(--bg-white);
-      border: 1px solid var(--border-light);
-      border-radius: 16px;
-      padding: 26px;
-    }
-
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid #F1F5F9;
-    }
-
-    .sport-selector {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 22px;
-    }
-
-    .sport-option {
-      border: 1.5px solid var(--border-light);
-      border-radius: 12px;
-      padding: 14px 12px;
-      text-align: center;
-      cursor: pointer;
-      transition: all 0.2s;
-      background: #FFFFFF;
-    }
-
-    .sport-option:hover {
-      border-color: #93C5FD;
-    }
-
-    .sport-option.selected {
-      border-color: var(--blue-primary);
-      background-color: var(--blue-soft);
-      color: var(--blue-primary);
-      font-weight: 700;
-    }
-
-    .sport-option span {
-      display: block;
-      font-size: 0.9rem;
-      font-weight: 600;
-    }
-
-    .sport-option small {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .form-group.full {
-      grid-column: 1 / -1;
-    }
-
-    label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    input, select {
-      padding: 11px 14px;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      color: var(--text-main);
-      background-color: #FFFFFF;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--blue-primary);
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .summary-card {
-      background-color: var(--bg-white);
-      border: 1px solid var(--border-light);
-      border-radius: 16px;
-      padding: 24px;
-      position: sticky;
-      top: 24px;
-    }
-
-    .summary-banner {
-      background-color: var(--sidebar-bg);
-      color: #FFFFFF;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 18px;
-    }
-
-    .summary-banner small {
-      color: #60A5FA;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .summary-banner h3 {
-      font-size: 1.15rem;
-      margin-top: 4px;
-    }
-
-    .summary-banner p {
-      font-size: 0.82rem;
-      color: #94A3B8;
-      margin-top: 4px;
-    }
-
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.88rem;
-      padding: 9px 0;
-      border-bottom: 1px solid #F1F5F9;
-    }
-
-    .summary-row span:first-child {
-      color: var(--text-muted);
-    }
-
-    .summary-row span:last-child {
-      font-weight: 600;
-    }
-
-    .total-box {
-      margin-top: 16px;
-      padding-top: 14px;
-      border-top: 2px solid #E2E8F0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .total-box span {
-      font-size: 0.95rem;
-      font-weight: 700;
-    }
-
-    .total-amount {
-      font-size: 1.55rem;
-      font-weight: 800;
-      color: var(--blue-primary);
-    }
-
-    .btn-submit {
-      width: 100%;
-      margin-top: 20px;
-      padding: 14px;
-      background-color: var(--blue-primary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 11px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s;
-    }
-
-    .btn-submit:hover {
-      background-color: var(--blue-hover);
-    }
-
-    .structure-note {
-      margin-top: 14px;
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-align: center;
-      line-height: 1.4;
-    }
-
-    @media (max-width: 960px) {
-      .booking-grid {
-        grid-template-columns: 1fr;
-      }
-      .sidebar {
-        display: none;
-      }
-    }
-  </style>
+  <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
 
@@ -493,7 +58,7 @@
       <span>❓</span>
       <h4>¿Necesitas ayuda?</h4>
       <p>Estamos aquí para que solo pienses en jugar.</p>
-      <a href="#">Contactar soporte &rarr;</a>
+      <a href="javascript:void(0)" onclick="alert('Soporte CanchaControl: Tel. 777 000 0000 · soporte@canchacontrol.com')">Contactar soporte &rarr;</a>
     </div>
 
     <a href="AuthServlet?accion=logout" class="logout-link">
@@ -525,14 +90,41 @@
       <%
         String mensaje = (String) request.getAttribute("mensaje");
         String tipoMensaje = (String) request.getAttribute("tipoMensaje");
-        if (mensaje != null) {
+        Boolean horarioOcupado = (Boolean) request.getAttribute("horarioOcupado");
+        NodoReserva pendiente = (NodoReserva) request.getAttribute("pendienteReserva");
+
+        if (mensaje != null && Boolean.TRUE.equals(horarioOcupado) && pendiente != null) {
       %>
+        <div class="alert alert-error" style="flex-direction:column; align-items:flex-start; gap:12px;">
+          <div>
+            <strong>⚠️ Horario no disponible:</strong> <%= mensaje %><br/>
+            <span style="font-size:0.85rem;">¿Deseas entrar a la <strong>Cola de Espera (FIFO)</strong> por si el titular cancela, o prefieres agendar en otro horario?</span>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <form action="ReservaServlet" method="POST" style="display:inline;">
+              <input type="hidden" name="accion" value="confirmarCola" />
+              <input type="hidden" name="nombreCompleto" value="<%= pendiente.getNombreCliente() %>" />
+              <input type="hidden" name="telefono" value="<%= pendiente.getTelefono() %>" />
+              <input type="hidden" name="deporte" value="<%= pendiente.getDeporte() %>" />
+              <input type="hidden" name="idCancha" value="<%= pendiente.getIdCancha() %>" />
+              <input type="hidden" name="nombreCancha" value="<%= pendiente.getNombreCancha() %>" />
+              <input type="hidden" name="fecha" value="<%= pendiente.getFecha() %>" />
+              <input type="hidden" name="horaInicio" value="<%= pendiente.getHoraInicio() %>" />
+              <input type="hidden" name="horaFin" value="<%= pendiente.getHoraFin() %>" />
+              <input type="hidden" name="personas" value="<%= pendiente.getPersonas() %>" />
+              <input type="hidden" name="precioTotal" value="<%= pendiente.getPrecioTotal() %>" />
+              <button type="submit" class="btn-primary">Sí, entrar a la Cola de Espera</button>
+            </form>
+            <a href="reservarCancha.jsp" class="btn-sort" style="text-decoration:none;">Elegir otro horario</a>
+          </div>
+        </div>
+      <% } else if (mensaje != null) { %>
         <div class="alert <%= "error".equals(tipoMensaje) ? "alert-error" : "alert-success" %>">
           <%= mensaje %>
         </div>
       <% } %>
 
-      <form action="ReservaServlet" method="POST" class="booking-grid" id="formReserva">
+      <form action="ReservaServlet" method="POST" class="booking-grid" id="formReserva" onsubmit="return validarHorarioEnvio()">
         <div class="card">
           <div class="card-title">1. Tipo de cancha y ubicación</div>
 
@@ -567,17 +159,17 @@
 
             <div class="form-group">
               <label for="nombreCompleto">Nombre completo *</label>
-              <input type="text" id="nombreCompleto" name="nombreCompleto" placeholder="Ej. Alejandro García" required />
+              <input type="text" id="nombreCompleto" name="nombreCompleto" value="<%= usuario.getNombreCompleto() %>" required />
             </div>
 
             <div class="form-group">
               <label for="telefono">Teléfono de contacto *</label>
-              <input type="tel" id="telefono" name="telefono" placeholder="Ej. +52 777 123 4567" required />
+              <input type="tel" id="telefono" name="telefono" value="<%= usuario.getTelefono() %>" required />
             </div>
 
             <div class="form-group">
               <label for="fecha">Fecha de reservación *</label>
-              <input type="date" id="fecha" name="fecha" required onchange="actualizarResumen()" />
+              <input type="date" id="fecha" name="fecha" min="<%= hoy %>" required onchange="actualizarResumen()" />
             </div>
 
             <div class="form-group">
@@ -650,7 +242,7 @@
             <div class="total-amount" id="resumenTotal">$700.00 MXN</div>
           </div>
 
-          <button type="submit" class="btn-submit">Confirmar reservación &rarr;</button>
+          <button type="submit" id="btnSubmitReserva" class="btn-submit">Confirmar reservación &rarr;</button>
 
           <p class="structure-note">
             El sistema verificará disponibilidad en el TAD <strong>ListaReservas</strong> para evitar traslapes de horario.
@@ -663,18 +255,31 @@
   <script>
     const catalogoCanchas = {
       "Fútbol": [
-        { id: "CAN-FUT-01", nombre: "Cancha Plaza Cuernavaca (Fútbol 7)", sede: "Plaza Cuernavaca · Pasto Sintético", precio: 450 },
-        { id: "CAN-FUT-02", nombre: "Cancha Av. Domingo Diez (Fútbol 5)", sede: "Av. Domingo Diez · Iluminación LED", precio: 400 },
-        { id: "CAN-FUT-03", nombre: "Cancha Complejo Norte (Fútbol 7)", sede: "Zona Norte · Estacionamiento incluido", precio: 500 }
+        <% boolean primeroFut = true;
+           for (Cancha c : catalogoDinamico) {
+             if ("Fútbol".equalsIgnoreCase(c.getDeporte())) { %>
+          <%= !primeroFut ? "," : "" %>{ id: "<%= c.getIdCancha() %>", nombre: "<%= c.getNombre().replace("\"", "\\\"") %>", sede: "<%= c.getSede().replace("\"", "\\\"") %>", precio: <%= c.getPrecioHora() %> }
+        <%     primeroFut = false;
+             }
+           } %>
       ],
       "Básquetbol": [
-        { id: "CAN-BAS-01", nombre: "Cancha Plaza Cuernavaca", sede: "Plaza Cuernavaca · Duela Techada", precio: 350 },
-        { id: "CAN-BAS-02", nombre: "Cancha Av. Domingo Diez", sede: "Av. Domingo Diez · Tablero Profesional", precio: 320 },
-        { id: "CAN-BAS-03", nombre: "Cancha Vista Hermosa", sede: "Col. Vista Hermosa · Semi-techada", precio: 300 }
+        <% boolean primeroBas = true;
+           for (Cancha c : catalogoDinamico) {
+             if ("Básquetbol".equalsIgnoreCase(c.getDeporte())) { %>
+          <%= !primeroBas ? "," : "" %>{ id: "<%= c.getIdCancha() %>", nombre: "<%= c.getNombre().replace("\"", "\\\"") %>", sede: "<%= c.getSede().replace("\"", "\\\"") %>", precio: <%= c.getPrecioHora() %> }
+        <%     primeroBas = false;
+             }
+           } %>
       ],
       "Tenis": [
-        { id: "CAN-TEN-01", nombre: "Cancha Plaza Cuernavaca (Pista 1)", sede: "Plaza Cuernavaca · Superficie Rápida", precio: 300 },
-        { id: "CAN-TEN-02", nombre: "Cancha Av. Domingo Diez (Pista Central)", sede: "Av. Domingo Diez · Nocturna", precio: 340 }
+        <% boolean primeroTen = true;
+           for (Cancha c : catalogoDinamico) {
+             if ("Tenis".equalsIgnoreCase(c.getDeporte())) { %>
+          <%= !primeroTen ? "," : "" %>{ id: "<%= c.getIdCancha() %>", nombre: "<%= c.getNombre().replace("\"", "\\\"") %>", sede: "<%= c.getSede().replace("\"", "\\\"") %>", precio: <%= c.getPrecioHora() %> }
+        <%     primeroTen = false;
+             }
+           } %>
       ]
     };
 
@@ -709,25 +314,46 @@
 
       const fecha = document.getElementById("fecha").value || "--/--/----";
       const personas = document.getElementById("personas").value || 0;
-      const hInicio = parseInt(document.getElementById("horaInicio").value.split(":")[0]);
-      const hFin = parseInt(document.getElementById("horaFin").value.split(":")[0]);
+      const hInicioStr = document.getElementById("horaInicio").value;
+      const hFinStr = document.getElementById("horaFin").value;
+      const hInicio = parseInt(hInicioStr.split(":")[0]);
+      const hFin = parseInt(hFinStr.split(":")[0]);
 
-      let horas = hFin - hInicio;
-      if (horas <= 0) horas = 1;
-
-      const total = tarifa * horas;
+      const horas = hFin - hInicio;
+      const btnSubmit = document.getElementById("btnSubmitReserva");
 
       document.getElementById("inputNombreCancha").value = nombreCancha;
       document.getElementById("resumenDeporte").textContent = deporte.toUpperCase();
       document.getElementById("resumenCancha").textContent = nombreCancha;
       document.getElementById("resumenUbicacion").textContent = sede;
       document.getElementById("resumenFecha").textContent = fecha;
-      document.getElementById("resumenHorario").textContent =
-        `${document.getElementById("horaInicio").value} - ${document.getElementById("horaFin").value} (${horas} ${horas === 1 ? 'hr' : 'hrs'})`;
       document.getElementById("resumenPersonas").textContent = `${personas} personas`;
       document.getElementById("resumenTarifa").textContent = `$${tarifa.toFixed(2)} MXN`;
-      document.getElementById("resumenTotal").textContent = `$${total.toFixed(2)} MXN`;
-      document.getElementById("inputPrecioTotal").value = total;
+
+      if (horas <= 0) {
+        document.getElementById("resumenHorario").textContent = "Horario inválido (Fin <= Inicio)";
+        document.getElementById("resumenTotal").textContent = "$0.00 MXN";
+        btnSubmit.disabled = true;
+        btnSubmit.style.opacity = "0.5";
+      } else {
+        const total = tarifa * horas;
+        document.getElementById("resumenHorario").textContent =
+          `${hInicioStr} - ${hFinStr} (${horas} ${horas === 1 ? 'hr' : 'hrs'})`;
+        document.getElementById("resumenTotal").textContent = `$${total.toFixed(2)} MXN`;
+        document.getElementById("inputPrecioTotal").value = total;
+        btnSubmit.disabled = false;
+        btnSubmit.style.opacity = "1";
+      }
+    }
+
+    function validarHorarioEnvio() {
+      const hInicio = parseInt(document.getElementById("horaInicio").value.split(":")[0]);
+      const hFin = parseInt(document.getElementById("horaFin").value.split(":")[0]);
+      if (hFin <= hInicio) {
+        alert("La hora final debe ser mayor a la hora de inicio.");
+        return false;
+      }
+      return true;
     }
 
     window.addEventListener("DOMContentLoaded", () => {

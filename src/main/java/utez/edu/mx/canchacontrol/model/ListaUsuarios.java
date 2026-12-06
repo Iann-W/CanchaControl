@@ -1,11 +1,23 @@
 package utez.edu.mx.canchacontrol.model;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class ListaUsuarios {
     private NodoUsuario cabeza;
     private int contador = 0;
 
     public ListaUsuarios() {
         this.cabeza = null;
+        // Solo el Administrador viene precargado; todos los registros nuevos nacen como CLIENTE
+        this.cabeza = new NodoUsuario(
+                "ADM-001",
+                "Administrador General",
+                "777 000 0000",
+                "admin@canchacontrol.com",
+                "admin123",
+                "ADMIN"
+        );
     }
 
     public boolean estaVacia() {
@@ -29,7 +41,7 @@ public class ListaUsuarios {
         }
         contador++;
         String id = "CLI-" + String.format("%03d", contador);
-        NodoUsuario nuevo = new NodoUsuario(id, nombre.trim(), telefono.trim(), correo.trim(), password);
+        NodoUsuario nuevo = new NodoUsuario(id, nombre.trim(), telefono.trim(), correo.trim(), password, "CLIENTE");
 
         if (estaVacia()) {
             cabeza = nuevo;
@@ -49,5 +61,31 @@ public class ListaUsuarios {
             return usuario;
         }
         return null;
+    }
+
+    public List<NodoUsuario> mostrarUsuarios() {
+        List<NodoUsuario> lista = new ArrayList<>();
+        NodoUsuario actual = cabeza;
+        while (actual != null) {
+            lista.add(actual);
+            actual = actual.getSiguiente();
+        }
+        return lista;
+    }
+
+    public boolean cambiarRol(String idUsuario, String nuevoRol) {
+        if (idUsuario == null || nuevoRol == null) return false;
+        NodoUsuario actual = cabeza;
+        while (actual != null) {
+            if (actual.getIdUsuario().equalsIgnoreCase(idUsuario.trim())) {
+                if ("ADM-001".equalsIgnoreCase(actual.getIdUsuario())) {
+                    return false; // Protege la cuenta principal de Administrador
+                }
+                actual.setRol(nuevoRol.toUpperCase());
+                return true;
+            }
+            actual = actual.getSiguiente();
+        }
+        return false;
     }
 }

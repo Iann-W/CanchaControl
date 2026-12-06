@@ -38,15 +38,25 @@ public class NodoReserva {
     public String getIdReserva() { return idReserva; }
     public String getIdCliente() { return idCliente; }
     public String getNombreCliente() { return nombreCliente; }
+    public void setNombreCliente(String nombreCliente) { this.nombreCliente = nombreCliente; }
     public String getTelefono() { return telefono; }
+    public void setTelefono(String telefono) { this.telefono = telefono; }
     public String getDeporte() { return deporte; }
+    public void setDeporte(String deporte) { this.deporte = deporte; }
     public String getIdCancha() { return idCancha; }
+    public void setIdCancha(String idCancha) { this.idCancha = idCancha; }
     public String getNombreCancha() { return nombreCancha; }
+    public void setNombreCancha(String nombreCancha) { this.nombreCancha = nombreCancha; }
     public String getFecha() { return fecha; }
+    public void setFecha(String fecha) { this.fecha = fecha; }
     public String getHoraInicio() { return horaInicio; }
+    public void setHoraInicio(String horaInicio) { this.horaInicio = horaInicio; }
     public String getHoraFin() { return horaFin; }
+    public void setHoraFin(String horaFin) { this.horaFin = horaFin; }
     public int getPersonas() { return personas; }
+    public void setPersonas(int personas) { this.personas = personas; }
     public double getPrecioTotal() { return precioTotal; }
+    public void setPrecioTotal(double precioTotal) { this.precioTotal = precioTotal; }
     public String getEstado() { return estado; }
     public void setEstado(String estado) { this.estado = estado; }
     public NodoReserva getSiguiente() { return siguiente; }

@@ -5,51 +5,12 @@
   <meta charset="UTF-8" />
   <title>CanchaControl · Inicio</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
-    body { background: #F8FAFC; color: #0F172A; }
-    header {
-      background: #FFFFFF; border-bottom: 1px solid #E2E8F0;
-      padding: 16px 48px; display: flex; justify-content: space-between; align-items: center;
-    }
-    .logo { font-size: 1.3rem; font-weight: 800; color: #0F172A; text-decoration: none; display: flex; align-items: center; gap: 10px; }
-    .logo-badge { background: #2563EB; color: #FFF; padding: 6px 9px; border-radius: 8px; font-size: 0.9rem; }
-    nav { display: flex; align-items: center; gap: 28px; }
-    nav a { text-decoration: none; color: #334155; font-weight: 500; font-size: 0.92rem; }
-    .btn { padding: 10px 20px; border-radius: 8px; font-weight: 600; text-decoration: none; font-size: 0.9rem; }
-    .btn-primary { background: #2563EB; color: #FFFFFF !important; }
-    .btn-primary:hover { background: #1D4ED8; }
-    .hero {
-      max-width: 1140px; margin: 48px auto; padding: 0 24px;
-      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center;
-    }
-    .dark-card {
-      background: #0D172A; color: #FFFFFF; border-radius: 20px; padding: 44px;
-    }
-    .dark-card h1 { font-size: 2.35rem; line-height: 1.15; margin-bottom: 14px; }
-    .dark-card p { color: #94A3B8; font-size: 0.98rem; line-height: 1.5; margin-bottom: 28px; }
-    .court-box {
-      border: 1px solid #1E293B; background: #111E36; border-radius: 14px;
-      padding: 26px; text-align: center; margin-bottom: 28px;
-    }
-    .steps { display: flex; justify-content: space-between; font-size: 0.82rem; color: #CBD5E1; margin-bottom: 24px; }
-    .steps span strong { color: #60A5FA; }
-    .join-card {
-      background: #FFFFFF; border: 1px solid #E2E8F0; border-radius: 20px;
-      padding: 40px; box-shadow: 0 10px 25px rgba(15,23,42,0.05);
-    }
-    .join-card h2 { font-size: 1.6rem; margin-bottom: 20px; }
-    .join-card ul { list-style: none; margin-bottom: 28px; }
-    .join-card li { padding: 10px 0; font-weight: 600; font-size: 1rem; color: #1E293B; }
-    .join-card .full-btn { display: block; text-align: center; width: 100%; padding: 14px; }
-    .login-hint { text-align: center; margin-top: 16px; font-size: 0.88rem; color: #64748B; }
-    .login-hint a { color: #2563EB; font-weight: 600; text-decoration: none; }
-  </style>
+  <link rel="stylesheet" href="${pageContext.request.contextPath}/css/styles.css" />
 </head>
-<body>
-  <header>
+<body class="public-body">
+  <header class="public-header">
     <a href="index.jsp" class="logo"><span class="logo-badge">CC</span> CanchaControl</a>
-    <nav>
+    <nav class="public-nav">
       <a href="index.jsp">Inicio</a>
       <a href="login.jsp">Explorar Canchas</a>
       <a href="#">Soporte</a>
@@ -83,8 +44,8 @@
       <h2>Únete a CanchaControl</h2>
       <ul>
         <li>✓ Reservas 24/7</li>
-        <li>✓ Historial de Pagos y Reservas</li>
-        <li>✓ Alquiler de Equipo</li>
+        <li>✓ Historial de Reservaciones</li>
+        <li>✓ Lista de Espera Automática</li>
       </ul>
       <a href="registro.jsp" class="btn btn-primary full-btn">Crear una Cuenta</a>
       <div class="login-hint">
