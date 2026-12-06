@@ -18,25 +18,25 @@ public class ListaReservas {
         String pasadoManana = LocalDate.now().plusDays(2).toString();
 
         agregarReserva(new NodoReserva(
-                generarSiguienteId(), "CLI-001", "Carlos Mendoza", "777 123 4567",
+                generarSiguienteId(), "CLI-DEMO-01", "Carlos Mendoza", "777 123 4567",
                 "Fútbol", "CAN-FUT-01", "Cancha Plaza Cuernavaca (Fútbol 7)",
                 manana, "18:00", "20:00", 14, 900.00, "Confirmada"
         ));
 
         agregarReserva(new NodoReserva(
-                generarSiguienteId(), "CLI-001", "Carlos Mendoza", "777 123 4567",
+                generarSiguienteId(), "CLI-DEMO-01", "Carlos Mendoza", "777 123 4567",
                 "Tenis", "CAN-TEN-01", "Cancha Plaza Cuernavaca (Pista 1)",
                 manana, "09:00", "11:00", 2, 600.00, "Confirmada"
         ));
 
         agregarReserva(new NodoReserva(
-                generarSiguienteId(), "CLI-002", "Fernanda Ríos", "777 987 6543",
+                generarSiguienteId(), "CLI-DEMO-02", "Fernanda Ríos", "777 987 6543",
                 "Básquetbol", "CAN-BAS-01", "Cancha Plaza Cuernavaca",
                 manana, "16:00", "18:00", 10, 700.00, "Confirmada"
         ));
 
         agregarReserva(new NodoReserva(
-                generarSiguienteId(), "CLI-003", "Diego Herrera", "777 555 8899",
+                generarSiguienteId(), "CLI-DEMO-03", "Diego Herrera", "777 555 8899",
                 "Fútbol", "CAN-FUT-03", "Cancha Complejo Norte (Fútbol 7)",
                 pasadoManana, "19:00", "21:00", 16, 1000.00, "Confirmada"
         ));
@@ -141,4 +141,4 @@ public class ListaReservas {
         contador++;
         return "RES-" + contador;
     }
-}
+}.
